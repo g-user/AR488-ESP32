@@ -794,12 +794,39 @@ void GPIB::setGpibControls(uint8_t state) {
        * | OUT |  -  |  -  |  -  | IN  |  IN | OUT  | OUT  |
        * |  H  |  -  |  -  |  -  | PU  |  PU |  L   |  L   | 
        * +-------------------------------------------------+ */
+      /*
+       * Order matters with SN7516x transceivers: while TE is still high they
+       * drive the bus from the MCU pins, so every pin that becomes an input
+       * shows up as an asserted line. Switching DIO/DAV/EOI to inputs before
+       * TE went low put an extra command byte (DAV under ATN), EOI with ATN
+       * (IDY) and asserted data lines on the bus, which hung some instruments.
+       *
+       * So: hold NRFD/NDAC, turn the transceivers around, then release the
+       * MCU pins, and release ATN last. While ATN is asserted no other device
+       * drives DIO/DAV/EOI, so the MCU outputs (unasserted) and the receiving
+       * transceiver agree until the pins are inputs.
+       *
+       * EOI is the exception: in the controller the SN75162 keeps EOI in
+       * send direction as long as ATN is asserted (that is how IDY works),
+       * whatever TE says. So EOI becomes an input only after ATN is released.
+       */
       // ATN SRQ REN EOI DAV NRFD NDAC IFC
-      setGpibState(0b10100110, 0b10011110, 1);
-      setGpibState(0b11011000, 0b10011110, 0);
+      // 1. NRFD/NDAC output latches low
+      setGpibState(0b00000000, 0b00000110, 0);
 #ifdef SN7516X
+      // 2. Transceivers to receive
       digitalWrite(SN7516X_TE,LOW);
 #endif
+      // 3. Hold NRFD/NDAC asserted, release data bus and DAV
+      setGpibState(0b00000110, 0b00000110, 1);
+      readyGpibDbus();
+      setGpibState(0b00000000, 0b00001000, 1);
+      setGpibState(0b00001000, 0b00001000, 0);
+      // 4. Release ATN
+      setGpibState(0b10000000, 0b10000000, 0);
+      // 5. Now EOI can be an input
+      setGpibState(0b00000000, 0b00010000, 1);
+      setGpibState(0b00010000, 0b00010000, 0);
 #ifdef DEBUG2
       dbSerial->println(F("Set GPIB lines for reading data"));
 #endif
