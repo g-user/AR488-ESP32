@@ -35,9 +35,13 @@
    * section below
    */
   /* Serial ports */
-//  #define AR_HW_SERIAL
+  /* Default to hardware Serial unless the build selects USB CDC (ESP32-S2)
+     or another serial type via build flags */
+#if !defined(AR_ESP32S2_USB_CDC) && !defined(AR_HW_SERIAL) && !defined(AR_CDC_SERIAL) && !defined(AR_SW_SERIAL)
+  #define AR_HW_SERIAL
+#endif
 #ifndef AR_SERIAL_PORT
-//  #define AR_SERIAL_PORT Serial
+  #define AR_SERIAL_PORT Serial
   //#define AR_SERIAL_PORT Serial1
   //#define AR_SERIAL_PORT Serial2
   //#define AR_SERIAL_PORT Serial3

@@ -8,48 +8,52 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v4
     - name: Cache pip
-      uses: actions/cache@v2
+      uses: actions/cache@v4
       with:
         path: ~/.cache/pip
         key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
         restore-keys: |
           ${{ runner.os }}-pip-
     - name: Cache PlatformIO
-      uses: actions/cache@v2
+      uses: actions/cache@v4
       with:
         path: ~/.platformio
         key: ${{ runner.os }}-${{ hashFiles('**/lockfiles') }}
     - name: Set up Python
-      uses: actions/setup-python@v2
+      uses: actions/setup-python@v4
     - name: Install PlatformIO
       run: |
         python -m pip install --upgrade pip
         pip install --upgrade platformio
     - name: Run PlatformIO
-      run: pio run -e uno -e mega2560_D -e f303k8 -e lolin32-161 -e esp32s2-161 -e ttgo-t8-161
-    - uses: actions/upload-artifact@v2
+      run: pio run -e uno -e mega2560_D -e f303k8 -e lolin32-161 -e esp32s2-161 -e ttgo-t8-161 -e AR488-ESP32-Rev5
+    - uses: actions/upload-artifact@v4
       with:
         name: AR488.uno-${{github.sha}}
         path: .pio/build/uno/firmware.*
-    - uses: actions/upload-artifact@v2
+    - uses: actions/upload-artifact@v4
       with:
         name: AR488.mega2560_D-${{github.sha}}
         path: .pio/build/mega2560_D/firmware.*
-    - uses: actions/upload-artifact@v2
+    - uses: actions/upload-artifact@v4
       with:
         name: AR488.f303k8-${{github.sha}}
         path: .pio/build/f303k8/firmware.*
-    - uses: actions/upload-artifact@v2
+    - uses: actions/upload-artifact@v4
       with:
         name: AR488.lolin32-161-${{github.sha}}
         path: .pio/build/lolin32-161/firmware.*
-    - uses: actions/upload-artifact@v2
+    - uses: actions/upload-artifact@v4
       with:
         name: AR488.esp32s2-161-${{github.sha}}
         path: .pio/build/esp32s2-161/firmware.*
-    - uses: actions/upload-artifact@v2
+    - uses: actions/upload-artifact@v4
       with:
         name: AR488.ttgo-t8-161-${{github.sha}}
         path: .pio/build/ttgo-t8-161/firmware.*
+    - uses: actions/upload-artifact@v4
+      with:
+        name: AR488.AR488-ESP32-Rev5-${{github.sha}}
+        path: .pio/build/AR488-ESP32-Rev5/firmware.*
